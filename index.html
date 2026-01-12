@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ana Beatriz – Rumo à Medicina</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+
+:root{
+  --pink-1:#f472b6;
+  --pink-2:#ec4899;
+  --pink-3:#831843;
+  --glass:rgba(255,255,255,.18);
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:'Poppins',sans-serif;
+  background:radial-gradient(circle at top, var(--pink-1), var(--pink-3));
+  color:#fff;
+  min-height:100vh;
+}
+
+.screen{
+  display:none;
+  max-width:1000px;
+  margin:auto;
+  padding:40px 24px;
+}
+.active{display:block}
+
+.card{
+  background:var(--glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-radius:28px;
+  padding:40px;
+  text-align:center;
+  margin-bottom:28px;
+  box-shadow:0 30px 60px rgba(0,0,0,.35);
+}
+
+h1{font-size:2.6rem;margin-bottom:10px}
+h2{font-size:1.9rem;margin-bottom:10px}
+p{color:#fde2f3}
+
+button{
+  padding:16px 38px;
+  border:none;
+  border-radius:999px;
+  background:linear-gradient(135deg,var(--pink-1),var(--pink-2));
+  font-size:1.05rem;
+  font-weight:700;
+  cursor:pointer;
+  color:#4a044e;
+  box-shadow:0 18px 40px rgba(0,0,0,.35);
+  transition:transform .2s ease, box-shadow .2s ease;
+}
+button:hover{
+  transform:translateY(-3px) scale(1.02);
+  box-shadow:0 28px 60px rgba(0,0,0,.45);
+}
+
+.question{
+  font-size:3rem;
+  font-weight:600;
+  margin:28px 0;
+}
+
+input{
+  width:100%;
+  padding:18px;
+  font-size:1.2rem;
+  border-radius:16px;
+  border:none;
+  outline:none;
+}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:14px;
+  text-align:left;
+}
+.stats div{
+  background:rgba(0,0,0,.18);
+  padding:14px 18px;
+  border-radius:16px;
+  font-weight:500;
+}
+
+#feedback{
+  min-height:32px;
+  font-size:1.2rem;
+  margin-top:14px;
+}
+
+@media(max-width:600px){
+  .question{font-size:2.2rem}
+  h1{font-size:2.1rem}
+}
+</style>
+</head>
+<body>
+
+<div class="screen active" id="start">
+  <h1>Para Ana Beatriz 💗</h1>
+  <p>Esse site foi criado com o propósito de ajudar a minha futura médica.</p>
+  <button onclick="goMenu()">Começar</button>
+</div>
+
+<div class="screen" id="menu">
+  <h1>Escolha seu caminho</h1>
+  <div class="card">
+    <h2>📊 Ver progresso</h2>
+    <button onclick="goProgress()">Abrir</button>
+  </div>
+  <div class="card">
+    <h2>🧠 Ir para exercícios</h2>
+    <button onclick="goTrain()">Começar</button>
+  </div>
+</div>
+
+<div class="screen" id="treino">
+  <div class="card">
+    <div class="question" id="pergunta"></div>
+    <input type="number" id="resposta" placeholder="Sua resposta" />
+    <button onclick="verificar()">Responder</button>
+    <div id="feedback"></div>
+    <button onclick="goMenu()">Voltar</button>
+  </div>
+
+  <div class="card stats">
+    <div>⭐ Nível: <span id="nivel">1</span></div>
+    <div>🔥 Sequência: <span id="seq">0</span></div>
+    <div>🏆 Melhor: <span id="best">0</span></div>
+    <div>✅ Acertos: <span id="hit">0</span></div>
+    <div>❌ Erros: <span id="miss">0</span></div>
+    <div>📈 Total: <span id="total">0</span></div>
+  </div>
+</div>
+
+<div class="screen" id="progress">
+  <div class="card">
+    <h1>Seu progresso 💖</h1>
+    <p>Total de questões: <b id="p_total">0</b></p>
+    <p>Melhor sequência: <b id="p_best">0</b></p>
+    <button onclick="goMenu()">Voltar</button>
+  </div>
+</div>
+
+<script>
+// ===== CONTROLE DE TELAS =====
+function show(id){
+  document.querySelectorAll('.screen').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goMenu(){ show('menu'); }
+function goTrain(){ show('treino'); nova(); }
+function goProgress(){
+  document.getElementById('p_total').innerText = total;
+  document.getElementById('p_best').innerText = best;
+  show('progress');
+}
+
+// ===== ELEMENTOS =====
+const pergunta = document.getElementById('pergunta');
+const resposta = document.getElementById('resposta');
+const feedback = document.getElementById('feedback');
+
+// ===== VARIÁVEIS =====
+let a,b,correta;
+let nivel=1, seq=0, hit=0, miss=0, total=0, best=0;
+
+// ===== GERADOR =====
+function rand(min,max){
+  return Math.floor(Math.random()*(max-min+1))+min;
+}
+
+function nova(){
+  const tipo = rand(0,3);
+
+  if(tipo===0){
+    a=rand(20,99); b=rand(20,99);
+    correta=a+b;
+    pergunta.innerText=`${a} + ${b}`;
+  }else if(tipo===1){
+    a=rand(50,120); b=rand(10,80);
+    if(b>a) [a,b]=[b,a];
+    correta=a-b;
+    pergunta.innerText=`${a} − ${b}`;
+  }else if(tipo===2){
+    a=rand(6,25); b=rand(7,29);
+    correta=a*b;
+    pergunta.innerText=`${a} × ${b}`;
+  }else{
+    b=rand(2,9); correta=rand(12,60);
+    a=correta*b;
+    pergunta.innerText=`${a} ÷ ${b}`;
+  }
+
+  resposta.value='';
+  feedback.innerText='';
+}
+
+// ===== VERIFICAR =====
+function verificar(){
+  const r = Number(resposta.value);
+
+  if(r === correta){
+    hit++; seq++;
+    feedback.innerText='💖 Parabéns!';
+    if(seq % 5 === 0) nivel++;
+    if(seq > best) best = seq;
+  }else{
+    miss++; seq = 0;
+    feedback.innerText='✨ Tente novamente';
+  }
+
+  total++;
+
+  document.getElementById('nivel').innerText = nivel;
+  document.getElementById('seq').innerText = seq;
+  document.getElementById('hit').innerText = hit;
+  document.getElementById('miss').innerText = miss;
+  document.getElementById('total').innerText = total;
+  document.getElementById('best').innerText = best;
+
+  setTimeout(nova, 600);
+}
+</script>
+</body>
+</html>
